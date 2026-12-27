@@ -29,8 +29,8 @@ module.exports = {
   clusters: 1,
 
   // Numbers of idle sessions to be created
-  // Default: 1
-  idle_sessions: 1,
+  // Default: 0
+  idle_sessions: 0,
 
   // Log about bouncer connection with relays?
   log_about_relays: false,

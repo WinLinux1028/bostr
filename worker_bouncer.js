@@ -23,6 +23,8 @@ for (const key in private_keys) {
 // CL MaxEoseScore: Set <max_eose_score> as 0 if configured relays is under of the expected number from <max_eose_score>
 if (relays.length < max_eose_score) max_eose_score = 0;
 
+idle_sessions = (idle_sessions != null ? idle_sessions : 0);
+
 const csess = {};
 const userRelays = {}; // per ID contains Set() of <WebSocket>
 const idleSess = new Set();
@@ -238,6 +240,10 @@ function getIdleSess(ws) {
   ws.subalias = {};
   ws.fakesubalias = {};
   ws.mergedFilters = {};
+
+  if (idleSess.size === 0) {
+    newsess();
+  }
   ws.id = idleSess.values().next().value;
 
   if (ws.pubkey && private_keys[ws.pubkey]) {
@@ -261,7 +267,9 @@ function getIdleSess(ws) {
 
   console.log(threadId, "---", ws.ip, "is now using session", ws.id);
 
+  if (0 < idle_sessions) {
   newsess();
+}
 }
 
 function _matchFilters(filters, event) {
@@ -481,6 +489,6 @@ function receiverOnUnexpectedResponse(req, res) {
   stats[this.addr].f++
 }
 
-for (let i = 1; i <= (idle_sessions || 1); i++) {
+for (let i = 1; i <= idle_sessions; i++) {
   newsess();
 }
