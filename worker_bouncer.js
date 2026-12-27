@@ -48,12 +48,6 @@ parentPort.on('message', m => {
       if (!csess.hasOwnProperty(m.id)) return;
       const ws = csess[m.id];
 
-      if ((max_client_subs !== -1) && (Object.keys(ws.subs).length >= max_client_subs))
-        return parentPort.postMessage({
-          type: "upstream_msg",
-          id: m.id,
-          data: JSON.stringify(["CLOSED", m.sid, "rate-limited: too many subscriptions."])
-        });
       const origID = m.sid;
       if (ws.fakesubalias.hasOwnProperty(origID)) {
         const faked = ws.fakesubalias[origID];
@@ -65,7 +59,13 @@ parentPort.on('message', m => {
         delete ws.subalias[faked];
         delete ws.mergedFilters[origID];
         bc(["CLOSE", faked], m.id);
-      };
+      } else if ((max_client_subs !== -1) && (Object.keys(ws.subs).length >= max_client_subs)) {
+        return parentPort.postMessage({
+          type: "upstream_msg",
+          id: m.id,
+          data: JSON.stringify(["CLOSED", origID, "rate-limited: too many subscriptions."])
+        });
+      }
 
       const faked = Date.now() + Math.random().toString(36);
       let filters = m.filters;
