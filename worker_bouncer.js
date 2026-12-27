@@ -23,7 +23,7 @@ for (const key in private_keys) {
 // CL MaxEoseScore: Set <max_eose_score> as 0 if configured relays is under of the expected number from <max_eose_score>
 if (relays.length < max_eose_score) max_eose_score = 0;
 
-idle_sessions = (idle_sessions != null ? idle_sessions : 0);
+idle_sessions = (idle_sessions != null && 0 < idle_sessions ? idle_sessions : 0);
 
 const csess = {};
 const userRelays = {}; // per ID contains Set() of <WebSocket>
