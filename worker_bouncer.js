@@ -23,6 +23,8 @@ for (const key in private_keys) {
 // CL MaxEoseScore: Set <max_eose_score> as 0 if configured relays is under of the expected number from <max_eose_score>
 if (relays.length < max_eose_score) max_eose_score = 0;
 
+max_client_subs = (max_client_subs != null && 0 < max_client_subs ? max_client_subs : null);
+
 idle_sessions = (idle_sessions != null && 0 < idle_sessions ? idle_sessions : 0);
 
 const csess = {};
@@ -59,7 +61,7 @@ parentPort.on('message', m => {
         delete ws.subalias[faked];
         delete ws.mergedFilters[origID];
         bc(["CLOSE", faked], m.id);
-      } else if ((max_client_subs !== -1) && (Object.keys(ws.subs).length >= max_client_subs)) {
+      } else if ((max_client_subs != null) && (Object.keys(ws.subs).length >= max_client_subs)) {
         return parentPort.postMessage({
           type: "upstream_msg",
           id: m.id,
@@ -268,8 +270,8 @@ function getIdleSess(ws) {
   console.log(threadId, "---", ws.ip, "is now using session", ws.id);
 
   if (0 < idle_sessions) {
-  newsess();
-}
+    newsess();
+  }
 }
 
 function _matchFilters(filters, event) {

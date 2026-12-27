@@ -26,7 +26,7 @@ let loadbalancerUpstreamLinks = [];
 config.server_meta.version = version;
 config.server_meta.limitation = {
   auth_required: (config.server_meta.loadbalancer?.length || config.authorized_keys?.length) ? true : false,
-  max_subscription: config.max_client_subs || Infinity
+  max_subscriptions: (config.max_client_subs != null && 0 < config.max_client_subs ? config.max_client_subs : undefined),
 };
 
 if (!config.relays?.length) (async () => {

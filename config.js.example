@@ -58,8 +58,8 @@ module.exports = {
   max_conn_per_ip: Infinity,
 
   // Maximum subscriptions that client could open.
-  // Setting as -1 will disable max subscription limit.
-  max_client_subs: -1,
+  // Setting as 0 will disable max subscription limit.
+  max_client_subs: 0,
 
   // Maximum Known Events
   // Used for knowing what events has been forwarded to client in order to prevent duplicates to be forwarded.
