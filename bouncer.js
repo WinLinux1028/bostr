@@ -7,28 +7,7 @@ const querystring = require("node:querystring");
 const { validateEvent, nip19 } = require("nostr-tools");
 const auth = require("./auth.js");
 
-let { allowed_publishers, approved_publishers, blocked_publishers, log_about_relays, authorized_keys, private_keys, noscraper } = require(process.env.BOSTR_CONFIG_PATH || "./config");
-
-log_about_relays = process.env.LOG_ABOUT_RELAYS || log_about_relays;
-authorized_keys = authorized_keys?.map(i => i.startsWith("npub") ? nip19.decode(i).data : i);
-allowed_publishers = allowed_publishers?.map(i => i.startsWith("npub") ? nip19.decode(i).data : i);
-blocked_publishers = blocked_publishers?.map(i => i.startsWith("npub") ? nip19.decode(i).data : i);
-
-for (const key in private_keys) {
-  if (!key.startsWith("npub")) continue;
-  private_keys[nip19.decode(key).data] = private_keys[key];
-
-  delete private_keys[key];
-}
-
-// The following warning will be removed in the next 2 stable release
-if (approved_publishers?.length) {
-  allowed_publishers = approved_publishers?.map(i => i.startsWith("npub") ? nip19.decode(i).data : i);
-  console.warn(process.pid, "[config]");
-  console.warn(process.pid, "[config]", "!!! Attention !!!");
-  console.warn(process.pid, "[config]", "approved_publishers is deprecated. rename as allowed_publishers");
-  console.warn(process.pid, "[config]");
-}
+let { allowed_publishers, approved_publishers, blocked_publishers, log_about_relays, authorized_keys, private_keys, noscraper } = require("./config_loader.js");
 
 const worker = new Worker(__dirname + "/worker_bouncer.js", { name: "Bostr (worker)" });
 

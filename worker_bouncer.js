@@ -7,25 +7,7 @@ const WebSocket = require("ws");
 const { validateEvent, nip19, matchFilters, mergeFilters, getFilterLimit } = require("nostr-tools");
 const nip42 = require("./nip42.js");
 
-let { relays, log_about_relays, server_meta, private_keys, reconnect_time, wait_eose, pause_on_limit, max_eose_score, upstream_ratelimit_expiration, max_client_subs, idle_sessions, cache_relays, loadbalancer, max_known_events, user_agent } = require(process.env.BOSTR_CONFIG_PATH || "./config");
-
-log_about_relays = process.env.LOG_ABOUT_RELAYS || log_about_relays;
-loadbalancer = loadbalancer || [];
-if (relays.length) loadbalancer.unshift(undefined);
-
-for (const key in private_keys) {
-  if (!key.startsWith("npub")) continue;
-  private_keys[nip19.decode(key).data] = private_keys[key];
-
-  delete private_keys[key];
-}
-
-// CL MaxEoseScore: Set <max_eose_score> as 0 if configured relays is under of the expected number from <max_eose_score>
-if (relays.length < max_eose_score) max_eose_score = 0;
-
-max_client_subs = (max_client_subs != null && 0 < max_client_subs ? max_client_subs : null);
-
-idle_sessions = (idle_sessions != null && 0 < idle_sessions ? idle_sessions : 0);
+let { relays, log_about_relays, server_meta, private_keys, reconnect_time, wait_eose, pause_on_limit, max_eose_score, upstream_ratelimit_expiration, max_client_subs, idle_sessions, cache_relays, loadbalancer, max_known_events, user_agent } = require("./config_loader.js");
 
 const csess = {};
 const userRelays = {}; // per ID contains Set() of <WebSocket>

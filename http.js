@@ -16,18 +16,12 @@ const log = _ => console.log(process.pid, curD(), "-", _);
 
 // Server
 let server = null;
-let config = require(process.env.BOSTR_CONFIG_PATH || "./config");
+let config = require("./config_loader.js");
 
 let connectedHosts = [];
 
 let wslinkregex = /(?:^- )(wss?:\/\/.*)(?: \(.*\))/gm;
 let loadbalancerUpstreamLinks = [];
-
-config.server_meta.version = version;
-config.server_meta.limitation = {
-  auth_required: (config.server_meta.loadbalancer?.length || config.authorized_keys?.length) ? true : false,
-  max_subscriptions: (config.max_client_subs != null && 0 < config.max_client_subs ? config.max_client_subs : undefined),
-};
 
 if (!config.relays?.length) (async () => {
   console.log("Load balancer mode. Fetching relays list from", config.loadbalancer[0].replace(/^ws/, "http"));

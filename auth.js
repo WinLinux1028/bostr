@@ -1,26 +1,21 @@
 "use strict";
 let { validateEvent, verifyEvent, nip19 } = require("nostr-tools");
-let { authorized_keys, private_keys, noscraper } = require(process.env.BOSTR_CONFIG_PATH || "./config");
-
-authorized_keys = authorized_keys?.map(i => i.startsWith("npub") ? nip19.decode(i).data : i);
-
-for (const key in private_keys) {
-  if (!key.startsWith("npub")) continue;
-  private_keys[nip19.decode(key).data] = private_keys[key];
-
-  delete private_keys[key];
-}
+let config = require("./config_loader.js");
 
 module.exports = (authKey, data, ws, req) => {
-  if (!authorized_keys?.length && !Object.keys(private_keys).length && !noscraper) return; // do nothing
+  if (!config.authorized_keys?.length &&
+      !Object.keys(config.private_keys).length &&
+      !config.noscraper)
+    return; // do nothing
+
   if (!validateEvent(data) || !verifyEvent(data)) {
     ws.send(JSON.stringify(["NOTICE", "error: invalid challenge response."]));
     return false;
   }
 
-  let pubkeyInConfig = authorized_keys?.includes(data.pubkey) || data.pubkey in private_keys;
+  let pubkeyInConfig = config.isPubkeyInConfig(data.pubkey);
 
-  if (authorized_keys?.length && !pubkeyInConfig) {
+  if (config.authorized_keys?.length && !pubkeyInConfig) {
     ws.send(JSON.stringify(["OK", data.id, false, "unauthorized."]));
     return false;
   }

@@ -2,7 +2,7 @@
 
 process.title = "Bostr (keeper)";
 
-const config = require(process.env.BOSTR_CONFIG_PATH || "./config");
+const config = require("./config_loader.js");
 
 if (typeof(Bun) === "object") {
   console.log("You are running Bostr with Bun runtime.");
